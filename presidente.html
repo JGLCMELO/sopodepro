@@ -984,18 +984,29 @@ window.carregarInscricoes =
             "Carregando inscrições...";
 
 
-        const {
-            data,
-            error
-        } =
-            await supabaseClient
-                .from("inscricoes_olimpiadas")
-                .select(
-                    "modalidade, user_id, created_at"
-                )
-                .order(
-                    "modalidade"
-                );
+
+const {
+    data,
+    error
+} =
+    await supabaseClient
+        .from("inscricoes_olimpiadas")
+        .select(
+            "modalidade, user_id, created_at"
+        )
+        .in("modalidade", [
+            "Rocket League 1x1",
+            "Rocket League 2x2",
+            "Stumble Guys",
+            "Minecraft",
+            "eFootball",
+            "Madden",
+            "F1",
+            "Fortnite"
+        ])
+        .order(
+            "modalidade"
+        );
 
 
         if (error) {
