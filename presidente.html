@@ -820,7 +820,7 @@
      <!-- VOTAÇÃO DE DISPONIBILIDADE -->
 
 <section
-    class="painel"
+  class="card"
     id="painelVotacaoDisponibilidade"
 >
 
@@ -3043,60 +3043,36 @@ async function carregarPainelVotacaoDisponibilidade() {
                     }
                 );
 
-            const bloco =
-                document.createElement(
-                    "div"
-                );
+            const bloco = document.createElement("div");
 
-            bloco.style.padding =
-                "18px";
+bloco.className = "modalidade-presidente";
 
-            bloco.style.marginBottom =
-                "18px";
+bloco.innerHTML = `
+    <div class="titulo-modalidade">
+        <h3>${opcao.nome}</h3>
+        <span>${votosOpcao.length} voto(s)</span>
+    </div>
 
-            bloco.style.background =
-                "#0d1d32";
-
-            bloco.style.border =
-                "1px solid #26364d";
-
-            bloco.style.borderRadius =
-                "12px";
-
-            bloco.innerHTML = `
-                <h3
-                    style="
-                        color:#f5c542;
-                        margin-top:0;
-                    "
-                >
-                    ${opcao.nome}
-                </h3>
-
-                <p>
-                    <strong>
-                        ${votosOpcao.length}
-                        voto(s)
-                    </strong>
-                </p>
-
-                <div>
-                    ${
-                        nomes.length > 0
-                        ? nomes.map(
-                            nome =>
-                                `<div style="padding:5px 0;">
-                                    ${nome}
-                                </div>`
-                        ).join("")
-                        : "<p>Ninguém votou nesta opção ainda.</p>"
-                    }
+    <div class="lista-participantes">
+        ${
+            nomes.length > 0
+            ? nomes.map(
+                nome => `
+                    <div class="participante-inscrito">
+                        ${nome}
+                    </div>
+                `
+            ).join("")
+            : `
+                <div class="sem-inscricao">
+                    Ninguém votou nesta opção ainda.
                 </div>
-            `;
+            `
+        }
+    </div>
+`;
 
-            container.appendChild(
-                bloco
-            );
+container.appendChild(bloco);
 
         }
     );
