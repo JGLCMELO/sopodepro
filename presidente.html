@@ -904,84 +904,71 @@ try {
 }
 
 
+
 async function verificarPresidente() {
 
-    const carregando =
-        document.getElementById(
-            "carregando"
-        );
+    const carregando = document.getElementById("carregando");
+    const erro = document.getElementById("erro");
+    const conteudo = document.getElementById("conteudo");
 
-    const erro =
-        document.getElementById(
-            "erro"
-        );
+    try {
 
-    const conteudo =
-        document.getElementById(
-            "conteudo"
-        );
+        if (!supabaseClient) {
+            throw new Error("Não foi possível conectar ao Supabase.");
+        }
 
+        const {
+            data: sessionData,
+            error: sessionError
+        } = await supabaseClient.auth.getSession();
 
-    const {
-    data: sessionData,
-    error: sessionError
-} =
-    await supabaseClient.auth.refreshSession();
+        if (sessionError) {
+            throw sessionError;
+        }
 
-    if (
-        sessionError ||
-        !sessionData.session
-    ) {
+        if (!sessionData.session) {
+            window.location.href = "login.html";
+            return;
+        }
 
-        window.location.href =
-            "login.html";
+        const userId = sessionData.session.user.id;
 
-        return;
-
-    }
-
-
-    const userId =
-        sessionData.session.user.id;
-
-
-    const {
-        data: presidente,
-        error
-    } =
-        await supabaseClient
+        const {
+            data: presidente,
+            error: presidenteError
+        } = await supabaseClient
             .from("presidentes")
             .select("id")
             .eq("user_id", userId)
             .maybeSingle();
 
+        if (presidenteError) {
+            throw presidenteError;
+        }
 
-    if (
-        error ||
-        !presidente
-    ) {
+        if (!presidente) {
+            carregando.style.display = "none";
+            erro.textContent =
+                "Acesso negado. Esta área é exclusiva do Presidente.";
+            return;
+        }
 
-        carregando.style.display =
-            "none";
+        carregando.style.display = "none";
+        conteudo.style.display = "block";
 
+        carregarInscricoes();
+
+    } catch (error) {
+
+        console.error("Erro ao verificar acesso:", error);
+
+        carregando.style.display = "none";
         erro.textContent =
-            "Acesso negado. Esta área é exclusiva do Presidente.";
-
-        return;
+            "Erro ao verificar acesso: " + error.message;
 
     }
-
-
-    carregando.style.display =
-        "none";
-
-    conteudo.style.display =
-        "block";
-
-
-    carregarInscricoes();
-
 }
+
 
 
 window.carregarInscricoes =
