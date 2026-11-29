@@ -887,7 +887,8 @@
         const SUPABASE_KEY =
             "sb_publishable_mbHAOHKLz50fh_4DOeztkA_9vR_NlmV";
 
-
+let supabaseClient;
+        
         try {
 
             if (!window.supabase) {
@@ -899,7 +900,7 @@
             }
 
 
-            const supabaseClient =
+            supabaseClient =
                 window.supabase.createClient(
                     SUPABASE_URL,
                     SUPABASE_KEY
