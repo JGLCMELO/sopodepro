@@ -607,7 +607,7 @@
 
 
             <h2 class="section-title">
-                Inscrições
+                Olimpíadas
             </h2>
 
             <p
@@ -621,6 +621,47 @@
     Verificando status das inscrições...
 </p>
 
+  <!-- VOTAÇÃO DE DISPONIBILIDADE -->
+
+<section
+    class="inscricao"
+    id="votacaoDisponibilidade"
+    style="display:none;"
+>
+
+    <h3>
+        DISPONIBILIDADE — OLIMPÍADAS
+    </h3>
+
+    <p>
+        Marque todos os períodos em que você
+        poderá participar das Olimpíadas.
+    </p>
+
+    <p
+        id="statusVotacao"
+        style="font-weight:bold;"
+    >
+        Verificando votação...
+    </p>
+
+    <div
+        id="opcoesVotacao"
+        class="modalidades"
+    ></div>
+
+    <button
+        class="botao"
+        id="salvarVotacao"
+        type="button"
+        onclick="salvarVotosDisponibilidade()"
+    >
+        CONFIRMAR DISPONIBILIDADE
+    </button>
+
+    <p id="resultadoVotacao"></p>
+
+</section>          
             <section class="inscricao">
 
     <h3>
@@ -1713,6 +1754,397 @@ async function carregarStatusOlimpiadas() {
 
         }
 
+// ==========================================
+// VOTAÇÃO DE DISPONIBILIDADE
+// ==========================================
+
+const opcoesDisponibilidade = [
+    {
+        id: "18-19-20-dezembro",
+        nome: "18, 19 e 20 de dezembro",
+        detalhe: "Sexta, sábado e domingo"
+    },
+    {
+        id: "1-2-3-janeiro",
+        nome: "1, 2 e 3 de janeiro",
+        detalhe: "Sexta, sábado e domingo"
+    },
+    {
+        id: "8-9-10-janeiro",
+        nome: "8, 9 e 10 de janeiro",
+        detalhe: "Sexta, sábado e domingo"
+    },
+    {
+        id: "15-16-17-janeiro",
+        nome: "15, 16 e 17 de janeiro",
+        detalhe: "Sexta, sábado e domingo"
+    },
+    {
+        id: "22-23-24-janeiro",
+        nome: "22, 23 e 24 de janeiro",
+        detalhe: "Sexta, sábado e domingo"
+    },
+    {
+        id: "29-30-31-janeiro",
+        nome: "29, 30 e 31 de janeiro",
+        detalhe: "Sexta, sábado e domingo"
+    }
+];
+
+
+async function carregarVotacaoDisponibilidade() {
+
+    const secao =
+        document.getElementById(
+            "votacaoDisponibilidade"
+        );
+
+    const status =
+        document.getElementById(
+            "statusVotacao"
+        );
+
+    const container =
+        document.getElementById(
+            "opcoesVotacao"
+        );
+
+    const botao =
+        document.getElementById(
+            "salvarVotacao"
+        );
+
+    secao.style.display = "block";
+
+    const {
+        data: configuracao,
+        error: erroConfiguracao
+    } =
+        await supabaseClient
+            .from("configuracoes_votacao")
+            .select("aberta")
+            .eq("id", 1)
+            .single();
+
+    if (erroConfiguracao) {
+
+        console.error(
+            erroConfiguracao
+        );
+
+        status.textContent =
+            "Não foi possível verificar a votação.";
+
+        return;
+    }
+
+    const {
+        data: usuarioData
+    } =
+        await supabaseClient
+            .auth
+            .getUser();
+
+    const usuario =
+        usuarioData.user;
+
+    if (!usuario) {
+
+        status.textContent =
+            "Faça login para votar.";
+
+        return;
+    }
+
+    const {
+        data: votos,
+        error: erroVotos
+    } =
+        await supabaseClient
+            .from("votos_disponibilidade")
+            .select("opcao")
+            .eq(
+                "user_id",
+                usuario.id
+            );
+
+    if (erroVotos) {
+
+        console.error(
+            erroVotos
+        );
+
+        status.textContent =
+            "Não foi possível carregar seus votos.";
+
+        return;
+    }
+
+    const votosUsuario =
+        votos.map(
+            voto => voto.opcao
+        );
+
+    container.innerHTML = "";
+
+    opcoesDisponibilidade.forEach(
+        opcao => {
+
+            const marcado =
+                votosUsuario.includes(
+                    opcao.id
+                );
+
+            const label =
+                document.createElement(
+                    "label"
+                );
+
+            label.className =
+                "modalidade";
+
+            label.style.display =
+                "flex";
+
+            label.style.alignItems =
+                "center";
+
+            label.style.gap =
+                "12px";
+
+            label.style.marginBottom =
+                "12px";
+
+            label.style.padding =
+                "15px";
+
+            label.style.cursor =
+                "pointer";
+
+            label.innerHTML = `
+                <input
+                    type="checkbox"
+                    value="${opcao.id}"
+                    ${marcado ? "checked" : ""}
+                >
+
+                <div>
+                    <strong>
+                        ${opcao.nome}
+                    </strong>
+
+                    <div
+                        style="
+                            font-size:13px;
+                            opacity:0.7;
+                            margin-top:4px;
+                        "
+                    >
+                        ${opcao.detalhe}
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(
+                label
+            );
+
+        }
+    );
+
+    if (configuracao.aberta) {
+
+        status.textContent =
+            "VOTAÇÃO ABERTA";
+
+        status.style.color =
+            "#f5c542";
+
+        botao.disabled =
+            false;
+
+        botao.style.display =
+            "block";
+
+    } else {
+
+        status.textContent =
+            "VOTAÇÃO ENCERRADA";
+
+        status.style.color =
+            "#ff8d8d";
+
+        container.querySelectorAll(
+            "input"
+        ).forEach(
+            checkbox => {
+                checkbox.disabled = true;
+            }
+        );
+
+        botao.disabled =
+            true;
+
+        botao.style.display =
+            "none";
+
+        document.getElementById(
+            "resultadoVotacao"
+        ).textContent =
+            "A votação foi encerrada.";
+    }
+
+}
+
+
+async function salvarVotosDisponibilidade() {
+
+    const resultado =
+        document.getElementById(
+            "resultadoVotacao"
+        );
+
+    const botao =
+        document.getElementById(
+            "salvarVotacao"
+        );
+
+    botao.disabled =
+        true;
+
+    resultado.textContent =
+        "Salvando...";
+
+    const {
+        data: usuarioData
+    } =
+        await supabaseClient
+            .auth
+            .getUser();
+
+    const usuario =
+        usuarioData.user;
+
+    if (!usuario) {
+
+        resultado.textContent =
+            "Você precisa estar logado.";
+
+        botao.disabled =
+            false;
+
+        return;
+    }
+
+    const {
+        data: configuracao,
+        error: erroConfiguracao
+    } =
+        await supabaseClient
+            .from("configuracoes_votacao")
+            .select("aberta")
+            .eq("id", 1)
+            .single();
+
+    if (
+        erroConfiguracao
+        ||
+        !configuracao.aberta
+    ) {
+
+        resultado.textContent =
+            "A votação está encerrada.";
+
+        botao.disabled =
+            true;
+
+        return;
+    }
+
+    const selecionados =
+        Array.from(
+            document.querySelectorAll(
+                "#opcoesVotacao input:checked"
+            )
+        ).map(
+            checkbox =>
+                checkbox.value
+        );
+
+    const {
+        error: erroExcluir
+    } =
+        await supabaseClient
+            .from("votos_disponibilidade")
+            .delete()
+            .eq(
+                "user_id",
+                usuario.id
+            );
+
+    if (erroExcluir) {
+
+        console.error(
+            erroExcluir
+        );
+
+        resultado.textContent =
+            "Erro ao atualizar seus votos.";
+
+        botao.disabled =
+            false;
+
+        return;
+    }
+
+    if (selecionados.length > 0) {
+
+        const novosVotos =
+            selecionados.map(
+                opcao => ({
+                    user_id: usuario.id,
+                    opcao: opcao
+                })
+            );
+
+        const {
+            error: erroInserir
+        } =
+            await supabaseClient
+                .from("votos_disponibilidade")
+                .insert(
+                    novosVotos
+                );
+
+        if (erroInserir) {
+
+            console.error(
+                erroInserir
+            );
+
+            resultado.textContent =
+                "Erro ao salvar os votos.";
+
+            botao.disabled =
+                false;
+
+            return;
+        }
+
+    }
+
+    resultado.textContent =
+        "Disponibilidade salva com sucesso!";
+
+    botao.disabled =
+        false;
+
+    carregarVotacaoDisponibilidade();
+
+}
+        
+
+        
     </script>
 
 
